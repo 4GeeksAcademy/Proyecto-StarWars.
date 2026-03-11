@@ -1,32 +1,59 @@
-export const initialStore=()=>{
-  return{
-    message: null,
-    todos: [
-      {
-        id: 1,
-        title: "Make the bed",
-        background: null,
+import { getStarWarsData } from "./pages/fetch";
+
+export const getState = ({ getStore, getActions, dispatch }) => {
+
+
+  return {
+    store: {
+      characters: [],
+      planets: [],
+      vehicles: [],
+      favorites: []
+    },
+
+    // obterner personajes
+    actions: {
+      getCharacters: async () => {
+        const data = await getStarWarsData("characters");
+        console.log("enviando personajes", data?.data);
+        
+        if (data && data.data) {
+          dispatch({ type: "GET_CHARACTERS", payload: data.data});
+        }
       },
-      {
-        id: 2,
-        title: "Do my homework",
-        background: null,
-      }
-    ]
-  }
-}
 
-export default function storeReducer(store, action = {}) {
-  switch(action.type){
-    case 'add_task':
+    // obtener planetas
 
-      const { id,  color } = action.payload
+    getPlanets: async () => {
+      const data = await getStarWarsData("locations");
+      if (data && data.data) {
+      dispatch({ type: "GET_PLANETS", payload: data.data });
+    }
+  },
+    
+  // agregar vehicles
+    getVehicles: async () => {
+      const data = await getStarWarsData("vehicles");
+      if (data && data.data) {
+        dispatch({ type: "GET_VEHICLES", payload: data.data });
+      }},
 
-      return {
-        ...store,
-        todos: store.todos.map((todo) => (todo.id === id ? { ...todo, background: color } : todo))
-      };
-    default:
-      throw Error('Unknown action.');
-  }    
-}
+    
+
+      // agregar a favoritos
+      
+      actualizarFavoritos: (item) => {
+        const store = getStore();
+        const isFavorite = store.favorites.some(fav => fav._id === item._id);
+        if (isFavorite) {
+          dispatch({ type: "REMOVE_FAVORITE", payload: item._id });
+        } else {
+          dispatch({ type: "ADD_FAVORITE", payload: item });
+        }
+      },
+    }
+  };
+};
+
+
+

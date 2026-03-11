@@ -1,16 +1,70 @@
-import rigoImageUrl from "../assets/img/rigo-baby.jpg";
-import useGlobalReducer from "../hooks/useGlobalReducer.jsx";
+import React, {useContext, useEffect} from "react";
+import { Context } from "../routes";
+import { Card } from "../components/Card";
+import "../index.css"; 
 
 export const Home = () => {
+const {store, actions} = useContext(Context);
 
-  const {store, dispatch} =useGlobalReducer()
+// Cargar datos al montar el componente
+
+useEffect(() => {
+actions.getCharacters();
+actions.getPlanets();
+actions.getVehicles();
+}, []);
+
+console.log("¿Qué hay en el store?", store);
 
 	return (
-		<div className="text-center mt-5">
-			<h1>Hello Rigo!!</h1>
-			<p>
-				<img src={rigoImageUrl} />
-			</p>
+		<div className="container-fluid mt-5 px-5">
+          <h2 className="mb-4">Personajes</h2>
+          <div className="d-flex  flex-row overflow-auto pb-4 mb-5 scrol-container">
+				{store.characters.length > 0 ? (
+					store.characters.map((item) => (
+						<Card 
+						key={item._id} 
+						item={item} 
+						type="characters" />
+					))
+				) : (
+					<div className="text-danger ms-3">
+					<span>Cargando...</span>
+					</div>
+				)}	
+			</div>
+
+		  <h2 className="mb-4">Planetas</h2>
+		  <div className="d-flex  flex-row overflow-auto pb-4 mb-5 scrol-container">
+				{store.planets.length > 0 ? (
+					store.planets.map((item) => (
+						<Card 
+						key={item._id} 
+						item={item} 
+						type="locations" />
+					))
+				) : (
+					<div className="text-danger ms-3">
+					<span>Cargando...</span>
+					</div>
+				)}	
+			</div>
+
+		  <h2 className="mb-4">Vehicles</h2>
+		  <div className="d-flex  flex-row overflow-auto pb-4 mb-5 scrol-container">
+				{store.vehicles.length > 0 ? (
+					store.vehicles.map((item) => (
+						<Card 
+						key={item._id} 
+						item={item} 
+						type="vehicles" />
+					))
+				) : (
+					<div className="text-danger ms-3">
+					<span>Cargando...</span>
+					</div>
+				)}	
+			</div>
 		</div>
 	);
 }; 
